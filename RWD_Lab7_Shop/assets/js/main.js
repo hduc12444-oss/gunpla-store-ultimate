@@ -1,0 +1,14 @@
+document.addEventListener("DOMContentLoaded",()=>{
+const grid=document.getElementById("productGrid"),search=document.getElementById("searchInput"),category=document.getElementById("categoryFilter"),sort=document.getElementById("sortSelect"),empty=document.getElementById("emptyResults"),count=document.getElementById("resultCount");
+const money=n=>n.toLocaleString("vi-VN")+" ₫";const toggle=document.getElementById("menuToggle"),nav=document.getElementById("mainNav");
+toggle?.addEventListener("click",()=>{const opened=nav.classList.toggle("open");toggle.setAttribute("aria-expanded",String(opened));toggle.textContent=opened?"×":"☰";});
+const slides=[...document.querySelectorAll(".slide")],dots=[...document.querySelectorAll(".dot")];let current=0;
+function showSlide(i){if(!slides.length)return;slides.forEach(s=>s.classList.remove("active"));dots.forEach(d=>d.classList.remove("active"));current=(i+slides.length)%slides.length;slides[current].classList.add("active");dots[current]?.classList.add("active");}
+document.getElementById("prevSlide")?.addEventListener("click",()=>showSlide(current-1));document.getElementById("nextSlide")?.addEventListener("click",()=>showSlide(current+1));dots.forEach((d,i)=>d.addEventListener("click",()=>showSlide(i)));if(slides.length)setInterval(()=>showSlide(current+1),4000);
+const getCart=()=>{try{return JSON.parse(localStorage.getItem("cart"))||[]}catch{return []}};
+function updateBadge(){const total=getCart().reduce((s,p)=>s+Number(p.qty||0),0);document.querySelectorAll("[data-cart-count]").forEach(e=>e.textContent=total);}
+function showToast(){const t=document.getElementById("toast");t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2000);}
+window.addToCart=id=>{const cart=getCart(),item=cart.find(p=>p.id===id);if(item)item.qty++;else cart.push({id,qty:1});localStorage.setItem("cart",JSON.stringify(cart));updateBadge();showToast();};
+function render(){let list=products.filter(p=>p.name.toLowerCase().includes(search.value.trim().toLowerCase()));if(category.value!=="all")list=list.filter(p=>p.category===category.value);if(sort.value==="asc")list.sort((a,b)=>a.price-b.price);if(sort.value==="desc")list.sort((a,b)=>b.price-a.price);count.textContent=list.length+" sản phẩm";empty.hidden=list.length!==0;grid.innerHTML=list.map(p=>`<article class="product-card"><div class="product-image"><img src="${p.img}" alt="${p.name}" loading="lazy" width="900" height="650"><span class="category-tag">${p.category==="Tools"?"HOBBY":p.category}</span></div><div class="product-info"><h3>${p.name}</h3><div class="product-meta"><span class="product-price">${money(p.price)}</span><span class="product-code">${p.code}</span></div><button class="add-btn" onclick="addToCart(${p.id})">＋ Thêm vào giỏ</button></div></article>`).join("");}
+[search,category,sort].forEach(el=>el.addEventListener("input",render));render();updateBadge();
+});
